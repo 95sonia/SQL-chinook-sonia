@@ -13,7 +13,9 @@ SELECT name FROM tracks WHERE composer = 'AC/DC'
 SELECT customerid, firstname, lastname, country FROM customers WHERE country != 'USA'
 
 --ejercicio 5: empleados que son agentes de ventas: Nombre completo, Dirección (Ciudad, Estado, País) y email
-SELECT firstname || ' ' || lastname AS Nombre_completo, address || ' ' || city || ' ' || state || ' ' || country AS Dirección FROM employees WHERE title = 'Sales Support Agent' 
+SELECT firstname || ' ' || lastname AS Nombre_completo, address || ' ' || city || ' ' || state || ' ' || country AS Dirección 
+FROM employees 
+WHERE title = 'Sales Support Agent' 
 
 --ejercicio 6: países no repetidos a los que se han emitido facturas
 SELECT DISTINCT billingcountry FROM invoices
@@ -58,19 +60,60 @@ JOIN invoices i ON c.CustomerId = i.CustomerId
 WHERE c.Country = 'Brazil';
 
 --ejercicio 2: Obtén cada factura asociada a cada agente de ventas con su nombre completo
-SELECT firstname || ' ' || lastname AS Nombre_completo,
+SELECT e.firstname || ' ' || e.lastname AS Nombre_completo, i.InvoiceId
 FROM employees e
-JOIN invoices i ON 
+JOIN customers c
+ON c.SupportRepId = e.EmployeeId
+JOIN invoices i
+ON i.CustomerId = c.CustomerId
 WHERE e.title = 'Sales Support Agent';
 
 --ejercicio 3: Obtén el nombre del cliente, el país, el nombre del agente y el total
+--columnas separadas por comas dentro del select!!
 
+SELECT c.firstname || ' ' || c.LastName AS nombre_cliente, 
+c.country, e.FirstName || ' ' || e.LastName AS nombre_agente, 
+i.Total
+FROM customers c
+JOIN employees e ON e.EmployeeId = c.SupportRepId
+JOIN invoices i ON i.CustomerId = c.CustomerId
 
 
 --ejercicio 4: Obtén cada artículo de la factura con el nombre de la canción
+SELECT i.invoiceid, t.Name
+FROM invoices i
+JOIN invoice_items ii
+ON ii.InvoiceId = i.InvoiceId
+JOIN tracks t
+ON t.TrackId = ii.TrackId
+
 --ejercicio 5: Muestra todas las canciones con su nombre, formato, álbum y género
+
+SELECT t.name, mt.name,  a.title, g.name
+FROM tracks t
+JOIN media_types mt
+ON mt.MediaTypeId = t.MediaTypeId
+JOIN albums a
+ON a. albumid = t.AlbumId
+JOIN genres g
+ON g.GenreId = t.GenreId
+
 --ejercicio 6: Cuántas canciones hay en cada playlist
---ejercicio 7: Cuánto ha vendido cada empleado
+
+SELECT p.name, COUNT (*)
+FROM playlists p
+JOIN playlist_track pt
+ON pt.PlaylistId = p.PlaylistId
+GROUP BY p.Name
+
+--ejercicio 7: Cuánto ha vendido cada empleado  (SIN TERMINAR)
+
+SELECT e.FirstName || ' ' || e.LastName, e.ReportsTo
+FROM employees e
+
+
+
+
 --ejercicio 8: ¿Quién ha sido el agente de ventas que más ha vendido en 2009?
 --ejercicio 9: ¿Cuáles son los 3 grupos que más han vendido?
 
